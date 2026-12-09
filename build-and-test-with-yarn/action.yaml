@@ -1,9 +1,27 @@
 name: Build and Test
-description: Builds and tests code using yarn (slim PoC)
+description: Builds and tests code using yarn and analyzes it with SonarCloud (slim PoC)
 inputs:
   node-version:
     description: Node version
     default: "22"
+    required: false
+  github-token:
+    description: Token used for accessing GitHub.com
+    required: false
+  sonar-token:
+    description: Token used for pushing results to SonarCloud.io (the analysis is skipped if empty)
+    required: false
+  sonar-organization:
+    description: The key of the SonarCloud organization
+    default: neohelden-mig-test
+    required: false
+  sonar-projectKey:
+    description: Project name; the SonarCloud project key is <sonar-organization>-<sonar-projectKey>
+    default: ${{ github.event.repository.name }}
+    required: false
+  sonar-sources:
+    description: Comma-separated paths to directories containing main source files
+    default: src/
     required: false
 runs:
   using: composite
@@ -11,5 +29,35 @@ runs:
     - uses: actions/setup-node@v5
       with:
         node-version: ${{ inputs.node-version }}
+
     - run: npm ci && npm run build
       shell: bash
+
+    - name: Prepare SonarCloud
+      if: inputs.sonar-token != ''
+      shell: bash
+      env:
+        SONAR_TOKEN: ${{ inputs.sonar-token }}
+        SONAR_ORG: ${{ inputs.sonar-organization }}
+        SONAR_PROJECT: ${{ inputs.sonar-projectKey }}
+      run: |
+        # Creates the project on first run; an "already exists" answer is fine
+        curl --silent --show-error --include \
+          --request POST \
+          -u "${SONAR_TOKEN}:" \
+          -d "project=${SONAR_ORG}-${SONAR_PROJECT}" \
+          -d "organization=${SONAR_ORG}" \
+          -d "name=${SONAR_PROJECT}" \
+          'https://sonarcloud.io/api/projects/create'
+
+    - name: SonarCloud Scan
+      if: inputs.sonar-token != ''
+      uses: sonarsource/sonarqube-scan-action@40f5b61913e891f9d316696628698051136015be
+      with:
+        args: >
+          -Dsonar.organization=${{ inputs.sonar-organization }}
+          -Dsonar.projectKey=${{ inputs.sonar-organization }}-${{ inputs.sonar-projectKey }}
+          -Dsonar.sources=${{ inputs.sonar-sources }}
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        SONAR_TOKEN: ${{ inputs.sonar-token }}

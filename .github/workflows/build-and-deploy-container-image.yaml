@@ -14,8 +14,18 @@ on:
         type: string
         required: false
         default: neap-develop
+      sonar-organization:
+        type: string
+        required: false
+        default: neohelden-mig-test
+      sonar-sources:
+        type: string
+        required: false
+        default: src/
     secrets:
       argocd-auth-token:
+        required: false
+      sonar-token:
         required: false
       github-token:
         required: true
@@ -31,7 +41,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # full history, SonarCloud rejects shallow clones
       - uses: Neohelden-mig-test/actions-library/build-and-test-with-yarn@main
+        with:
+          sonar-token: ${{ secrets.sonar-token }}
+          github-token: ${{ secrets.github-token }}
+          sonar-organization: ${{ inputs.sonar-organization }}
+          sonar-sources: ${{ inputs.sonar-sources }}
   build-container-image:
     needs: build-and-test
     runs-on: ubuntu-latest
