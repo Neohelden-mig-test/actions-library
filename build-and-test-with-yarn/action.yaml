@@ -1,9 +1,10 @@
-name: Build Node
-description: PoC composite action (stand-in for build-and-test-with-yarn)
+name: Build and Test
+description: Builds and tests code using yarn (slim PoC)
 inputs:
   node-version:
     description: Node version
     default: "22"
+    required: false
 runs:
   using: composite
   steps:

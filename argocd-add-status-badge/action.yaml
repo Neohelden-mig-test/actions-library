@@ -1,0 +1,11 @@
+name: argocd-add-status-badge
+description: Slim PoC of the prod action (add a deployment status badge on the PR)
+inputs:
+  github-token:
+    description: Token used for accessing GitHub.com
+    required: true
+runs:
+  using: composite
+  steps:
+    - run: echo "argocd add status badge for PR ${{ github.event.number }}"
+      shell: bash

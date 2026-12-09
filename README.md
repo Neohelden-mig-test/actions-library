@@ -1,3 +1,3 @@
 # actions-library (PoC)
 
-Minimal stand-in for neohelden/actions-library: one reusable workflow, `.github/workflows/poc-build.yaml`.
+Slim stand-in for neohelden/actions-library: three reusable workflows and three composite actions, same names as prod.
