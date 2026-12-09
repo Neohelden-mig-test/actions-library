@@ -1,0 +1,18 @@
+# PoC: secretless reusable workflow so the caller -> actions-library chain is testable
+name: PoC build
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: "22"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ inputs.node-version }}
+      - run: npm ci
+      - run: npm run build
