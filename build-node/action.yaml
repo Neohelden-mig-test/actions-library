@@ -1,0 +1,14 @@
+name: Build Node
+description: PoC composite action (stand-in for build-and-test-with-yarn)
+inputs:
+  node-version:
+    description: Node version
+    default: "22"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: ${{ inputs.node-version }}
+    - run: npm ci && npm run build
+      shell: bash
