@@ -1,0 +1,26 @@
+name: Delete PR Deployment
+on:
+  workflow_call:
+    inputs:
+      argo-base-app:
+        type: string
+        required: false
+        default: neap-develop
+    secrets:
+      argocd-auth-token:
+        required: false
+      github-token:
+        required: true
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    env:
+      ARGOCD_AUTH_TOKEN: ${{ secrets.argocd-auth-token }}
+    steps:
+      - run: echo "would delete PR app of ${{ inputs.argo-base-app }}"
+  status-badge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Neohelden-mig-test/actions-library/argocd-remove-status-badge@main
+        with:
+          github-token: ${{ secrets.github-token }}

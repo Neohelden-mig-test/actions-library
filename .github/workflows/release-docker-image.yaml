@@ -1,0 +1,14 @@
+# Tags the already built container with the release tag (slim PoC)
+name: Release
+on:
+  workflow_call:
+    inputs:
+      registry-org:
+        type: string
+        required: false
+        default: neap
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "would tag ${{ github.event.release.tag_name }} for ${{ inputs.registry-org }}"

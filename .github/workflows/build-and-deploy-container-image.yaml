@@ -1,0 +1,35 @@
+name: Build and Deploy Container Image
+on:
+  workflow_call:
+    inputs:
+      registry-org:
+        type: string
+        required: false
+        default: neap
+      argo-app-prefix:
+        type: string
+        required: false
+        default: develop
+      argo-base-app:
+        type: string
+        required: false
+        default: neap-develop
+    secrets:
+      argocd-auth-token:
+        required: false
+      github-token:
+        required: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: Neohelden-mig-test/actions-library/build-and-test-with-yarn@main
+  status-badge:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: Neohelden-mig-test/actions-library/argocd-add-status-badge@main
+        with:
+          github-token: ${{ secrets.github-token }}
