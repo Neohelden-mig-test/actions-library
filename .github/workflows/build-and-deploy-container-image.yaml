@@ -20,13 +20,30 @@ on:
       github-token:
         required: true
 jobs:
-  build:
+  # Job names match the required status checks of the prod ruleset ("build / <job name>")
+  prepare:
+    name: "Validate Github Event & context"
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "event=${{ github.event_name }} ref=${{ github.ref }}"
+  build-and-test:
+    needs: prepare
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: Neohelden-mig-test/actions-library/build-and-test-with-yarn@main
+  build-container-image:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "would build and push ${{ inputs.registry-org }}/${{ github.event.repository.name }}"
+  check-code-compliance:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "would run code compliance checks"
   status-badge:
-    needs: build
+    needs: build-container-image
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
