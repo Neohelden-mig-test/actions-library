@@ -48,4 +48,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: neohelden/actions-library/check-code-compliance@main
+      - uses: Neohelden-mig-test/actions-library/check-code-compliance@main

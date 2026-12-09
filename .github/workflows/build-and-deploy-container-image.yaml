@@ -410,7 +410,7 @@ jobs:
           private-key: ${{ secrets.gh-app-private-key }}
           repositories: ${{ github.event.repository.name }},${{ inputs.additional-submodule-repositories }}
 
-      - uses: neohelden/actions-library/build-and-test-with-yarn@main
+      - uses: Neohelden-mig-test/actions-library/build-and-test-with-yarn@main
         if: needs.prepare.outputs.package-json-available == 'true'
         with:
           sonar-token: ${{ secrets.sonar-token }}
@@ -436,7 +436,7 @@ jobs:
           eslint-configuration-file: ${{ inputs.eslint-configuration-file }}
           test-runner: ${{ inputs.test-runner }}
 
-      - uses: neohelden/actions-library/build-and-test-with-gradle@main
+      - uses: Neohelden-mig-test/actions-library/build-and-test-with-gradle@main
         if: needs.prepare.outputs.gradle-available == 'true'
         with:
           sonar-token: ${{ secrets.sonar-token }}
@@ -459,7 +459,7 @@ jobs:
       - prepare
 
     steps:
-      - uses: neohelden/actions-library/check-code-compliance@main
+      - uses: Neohelden-mig-test/actions-library/check-code-compliance@main
         with:
           repo-ssh-key: ${{ secrets.global-audit-ci-repo-key }}
           checkout-ref: ${{ inputs.checkout-ref }}
@@ -491,7 +491,7 @@ jobs:
           repositories: ${{ github.event.repository.name }},${{ inputs.additional-submodule-repositories }}
 
       - name: Build Jib image
-        uses: neohelden/actions-library/build-jib-image@main
+        uses: Neohelden-mig-test/actions-library/build-jib-image@main
         if: needs.prepare.outputs.jib-is-enabled == 'true'
         with:
           image-registry-username: ${{ secrets.image-registry-username }}
@@ -505,7 +505,7 @@ jobs:
           image-base: ${{ inputs.image-base }}
 
       - name: Build Docker image
-        uses: neohelden/actions-library/build-docker-image@main
+        uses: Neohelden-mig-test/actions-library/build-docker-image@main
         if: needs.prepare.outputs.docker-file-exists == 'true'
         with:
           image-registry-username: ${{ secrets.image-registry-username }}
@@ -585,7 +585,7 @@ jobs:
       - deploy-pr
     timeout-minutes: 5
     steps:
-      - uses: neohelden/actions-library/argocd-add-status-badge@main
+      - uses: Neohelden-mig-test/actions-library/argocd-add-status-badge@main
         with:
           argo-host: ${{ inputs.argo-host }}
           argo-app: ${{ inputs.argo-base-app }}${{ needs.deploy-pr.outputs.argo-suffix }}
@@ -601,7 +601,7 @@ jobs:
     needs:
       - build-container-image
     steps:
-      - uses: neohelden/actions-library/semantic-release@main
+      - uses: Neohelden-mig-test/actions-library/semantic-release@main
         with:
           checkout-ref: ${{ inputs.checkout-ref }}
           gh-app-id: ${{ secrets.gh-app-id }}
